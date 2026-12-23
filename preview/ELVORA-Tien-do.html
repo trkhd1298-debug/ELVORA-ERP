@@ -1,0 +1,37 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline'"><title>ELVORA · Tiến độ</title>
+<style>
+body{font:16px/1.55 system-ui;background:#eef3f6;color:#122f40;margin:4vw auto;padding:0 5%;max-width:960px}header,article{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header{font-weight:bold;letter-spacing:2px}button{background:#064d50;color:white;border:none;font:bold 16px system-ui;padding:13px 18px;border-radius:12px;cursor:pointer}small,p{color:#485f70}section,article{padding:20px;background:white;border-radius:14px;margin:10px 0;overflow-wrap:anywhere}section{border-left:6px solid #227d85}h1{font-size:26px;margin:6px 0}h2{font-size:20px;margin:26px 0 12px}b{color:#087165}.bad{color:#aa321a}details{width:100%;font-size:14px}summary{cursor:pointer}article div{flex:1;min-width:205px}code{overflow-wrap:anywhere}#state{font-size:15px}time{font-variant-numeric:tabular-nums}
+</style>
+<header>ELVORA / TIẾN ĐỘ <button id="pick">Mở nhật ký trên máy</button></header>
+<p id="state">Bản ghi đã xác minh ngày 17/12/2026 · Chưa kết nối trực tiếp</p>
+<section id="now"></section><h2>Việc đã xong gần nhất</h2><div id="prev"></div>
+<h2>Lịch sử công việc</h2><div id="list"></div>
+<details open><summary>Hướng dẫn mở nhật ký</summary><p>Tải trang này về và mở bằng Edge hoặc Chrome trên máy chạy ELVORA. Bấm Mở nhật ký trên máy, dán đường dẫn dưới đây vào ô tên tệp rồi nhấn Enter.</p><code>%LOCALAPPDATA%\ELVORA\ELVORA-ERP-PROGRESS.md</code><p>Chỉ đọc trên máy. Giờ Việt Nam. Tín hiệu bắt đầu chưa có kết thúc không chứng minh tiến trình vẫn chạy. Đóng trang không dừng công việc.</p></details><input hidden type=file id="file">
+<script>
+const $=id=>document.getElementById(id), stamp=t=>t?new Date(t).toLocaleString('vi-VN',{timeZone:'Asia/Ho_Chi_Minh',hour12:false}):'—'
+function add(root,tag,t,cls=''){const n=document.createElement(tag);n.textContent=t;n.className=cls;root.append(n);return n}
+const labels={START:'Đã bắt đầu · Chưa rõ còn chạy',COMPLETE:'Đã xong',BLOCKED:'Bị chặn',INTERRUPTED:'Bị gián đoạn'}
+function title(s){for(const [re,t] of [[/^Read-only discovery/i,'Tìm lỗi tiếp theo trong quy trình in và đơn hàng'],[/^Safe release delivery/i,'Cài bản cập nhật sau khi đóng ELVORA'],[/^Independent acceptance/i,'Kiểm tra độc lập thay đổi mã nguồn'],[/^Independent release/i,'Kiểm thử giao diện và xử lý dữ liệu'],[/^Rehearse release/i,'Thử cập nhật trên bản sao dữ liệu'],[/^Install process-exit/i,'Thiết lập chuyển việc khi ứng dụng đóng'],[/^Install guarded/i,'Thiết lập cập nhật có kiểm tra an toàn']])if(re.test(s))return t;return s}
+function row(root,x,main=false){
+const el=main?root:add(root,'article',''),a=add(el,'div','')
+add(a,'b',labels[x.event],/BLOCKED|INTERRUPTED/.test(x.event)?'bad':'')
+add(a,main?'h1':'div',title(x.task_name))
+add(el,'time','Bắt đầu '+stamp(x.start)+'  ·  Kết thúc '+stamp(x.end))
+if(x.blocker)add(el,'p',x.blocker,'bad')
+if(x.evidence||x.next_action||title(x.task_name)!==x.task_name){const d=add(el,'details','');add(d,'summary','Xem nội dung gốc và kết quả');add(d,'p',[x.task_name,x.evidence,x.next_action].filter(Boolean).join(' • '))}
+}
+function draw(rows){for(const id of ['now','prev','list'])$(id).replaceChildren()
+if(!rows.length){$('now').textContent='Không có bản ghi hợp lệ';return}
+row($('now'),rows[0],true);const done=rows.find(x=>x.event==='COMPLETE');if(done)row($('prev'),done);else $('prev').textContent='Chưa ghi nhận';rows.forEach(x=>row($('list'),x))}
+draw([{event:'BLOCKED',task_name:'Tìm vấn đề tiếp theo trong quy trình in và đơn hàng',start:'2026-12-17T10:00:50+07:00',end:'2026-12-17T10:01:55+07:00',blocker:'Chưa đọc được lý do. Hãy mở nhật ký trên máy để kiểm tra.'},{event:'COMPLETE',task_name:'Cài bản cập nhật ELVORA',start:'2026-12-17T07:13:52+07:00',end:'2026-12-17T07:13:53+07:00',evidence:'Ứng dụng đã vượt qua kiểm tra khởi động lúc 10:00 ngày 17/12.'}])
+function parse(s){let m=new Map(),bad=0;for(const l of s.split('\n')){if(!l.startsWith('- {'))continue;try{const x=JSON.parse(l.slice(2));if(!Object.hasOwn(labels,x.event)||!x.task_name||!x.run_id||!x.task_id||!Number.isFinite(Date.parse(x.updated_at)))throw Error()
+const k=JSON.stringify([x.run_id,x.task_id]);x.start=x.event==='START'?x.updated_at:m.get(k)?.start;x.end=x.event==='START'?null:x.updated_at;m.set(k,x)}catch{bad++}}
+return [[...m.values()].sort((a,b)=>Date.parse(b.updated_at)-Date.parse(a.updated_at)),bad]}
+let observer,version=0
+async function openLog(handle){observer?.disconnect();observer=null;let mode='Bản chụp · Mở lại tệp để cập nhật'
+async function refresh(){const n=++version;try{const f=handle.getFile?await handle.getFile():handle;const [data,bad]=parse(await f.text());if(n!==version)return;draw(data);$('state').textContent=mode+' · '+data.length+' việc · Đọc lúc '+stamp(Date.now())+(bad?' · '+bad+' dòng lỗi':'')}catch{if(n===version){draw([]);$('state').textContent='Không đọc được nhật ký. Vui lòng chọn lại tệp.'}}}
+if(handle.getFile&&window.FileSystemObserver)try{observer=new FileSystemObserver(records=>{if(records.some(r=>['errored','disappeared'].includes(r.type)))mode='Theo dõi bị ngắt · Chọn lại tệp';refresh()});await observer.observe(handle);mode='Theo dõi khi nhật ký thay đổi'}catch{}
+await refresh()}
+$('file').onchange=e=>{if(e.target.files.length)openLog(e.target.files[0]);e.target.value=''}
+$('pick').onclick=async()=>{try{const [h]=await window.showOpenFilePicker();await openLog(h)}catch(e){if(e.name!=='AbortError')$('file').click()}}
+</script></html>

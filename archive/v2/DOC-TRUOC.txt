@@ -1,0 +1,3 @@
+ELVORA 02/12 – bản kiểm tra riêng, không chép đè bản Windows.
+Bản đã sửa nằm ở phien-moi/ban-thu. Mã gốc nằm ở thư mục ngoài. Không kèm dữ liệu khách hàng.
+Muốn tái hiện, sao chép riêng 6 tệp .py và index.html ở thư mục ngoài vào thư mục trống rồi chạy python tiep_tuc.py bằng Python 3.11 trở lên. Cần giữ nguyên nội dung tệp gốc. Chương trình thử bộ 12 bước, lập kế hoạch từ các phép thử không đạt, áp dụng quy tắc đã duyệt trên bản sao và kiểm tra lại. Chạy lại cùng thư mục không thực hiện lại bước đã đạt. Không có lịch chạy nền. Khi bị chặn hoặc bị ngắt, xem báo cáo tại thư mục của bước đó. Không tự chạy lại một giao dịch có kết quả chưa rõ.

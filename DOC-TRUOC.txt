@@ -1,0 +1,18 @@
+ELVORA v3 – Bản thử riêng dựa trên bản nghiệm thu ngày 02/12 và bản sửa v2.
+Không ghi đè thư mục ELVORA trên máy. Không có lịch chạy, không tự triển khai.
+Mở thủ công bằng python app.py với Python 3.11 trở lên. Dữ liệu được lưu riêng trong thu-nghiem-v3. Không nhập thông tin khách thật.
+Giả định thử nghiệm: tiền và vật tư gắn với đơn phát sinh từ ngày đặt trở đi. Nếu cần cọc trước ngày đặt, cần tách nghiệp vụ cọc trước khi áp dụng. Hoàn tiền đối chiếu số dư theo ngày, không phân biệt giờ trong ngày.
+Bản này chưa tích hợp chức năng Bambu của bản chính tháng 12. Kết quả 19 bài kiểm tra nghiệp vụ nằm trong kiem-tra.txt.
+
+Bổ sung kiểm định 21/12 – Bản v3 thử riêng, không tích hợp vào máy chính.
+Tổng quan và tạo đơn ở 1440 và 390 điểm ảnh. Sửa giá và ghi chú, quay lại bỏ thay đổi, tải lại để xác minh giá. Không kiểm tra mọi màn hình hoặc điện thoại thật. 21 bài kiểm tra bao gồm hai bài sinh tổng cộng 150 tình huống. Kiểm tra mã giới hạn ở nhóm F và E9 của Ruff.
+Lighthouse đo trang tổng quan không có đơn thật. Lần đo đầu đạt 82/100 hiệu năng và 100/100 khả năng tiếp cận. Còn hiện tượng dịch chuyển bố cục và mã giao diện chưa dùng. Điểm có thể thay đổi.
+Các thư viện kiểm định là tùy chọn, không cần để mở ứng dụng. Tái hiện trong môi trường Python và Node riêng với Chrome cài sẵn
+python -m pip install -r requirements-qa.txt
+python -m playwright install chromium
+npm install
+python -m pytest -q --hypothesis-show-statistics
+python -m ruff check --select F,E9
+python kiem_tra_web.py
+python do_giao_dien.py
+Không kèm thư viện, dữ liệu thật hay lịch chạy nền. Tệp lich-su.bundle là bản lưu Git của hai mốc mã nguồn để đối chiếu.

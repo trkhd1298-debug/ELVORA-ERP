@@ -1,0 +1,21 @@
+.....................                                                    [100%]
+============================ Hypothesis Statistics =============================
+test_du_lieu.py::test_dong_nguyen:
+
+  - during generate phase (0.05 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 100 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=100
+
+
+test_du_lieu.py::test_hoan_tien:
+
+  - during generate phase (0.77 seconds):
+    - Typical runtimes: ~ 9-20 ms, of which < 1ms in data generation
+    - 50 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=50
+
+
+21 passed in 1.30s
