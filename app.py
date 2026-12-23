@@ -204,8 +204,16 @@ def action(c,a,d,token):
         day=date(d)
         if day<o['ordered']:fail('Ngày xuất vật tư trước ngày đặt đơn')
         issue(c,ident(d,'material_id'),num(d,'qty',0.000001),oid,note=txt(d,'note',False),day=day,kind='Vật tư chung');audit(c,a,oid)
-    elif a=='order_cost':
-        oid=ident(d,'order_id');editable(order(c,oid));cat=choose(d,'category',['Nhân công','Thiết kế','Hoàn thiện','Vận chuyển','Phí bán hàng','Chi phí khác']);amount=cash(d,'amount',1);day=date(d);note=txt(d,'note');cid=c.execute('INSERT INTO costs(order_id,category,amount,date,note) VALUES(?,?,?,?,?)',(oid,cat,amount,day,note)).lastrowid;audit(c,a,oid);result={'id':cid}
+    elif a in ('order_cost','edit_cost'):
+        oid=ident(d,'order_id');editable(order(c,oid));cat=choose(d,'category',['Nhân công','Thiết kế','Hoàn thiện','Vận chuyển','Phí bán hàng','Chi phí khác']);amount=cash(d,'amount',1);day=date(d);note=txt(d,'note')
+        if a=='edit_cost':
+            old_id=ident(d)
+            previous=one(c,'SELECT * FROM costs WHERE id=? AND order_id=? AND voided IS NULL',(old_id,oid))
+            if not previous:fail('Chi phí đã thay đổi. Hãy tải lại đơn.')
+            c.execute('UPDATE costs SET voided=? WHERE id=?',(stamp(),old_id))
+        cid=c.execute('INSERT INTO costs(order_id,category,amount,date,note) VALUES(?,?,?,?,?)',(oid,cat,amount,day,note)).lastrowid
+        audit(c,a,oid,f'Chi phí #{old_id} → #{cid}: {previous["amount"]} → {amount} đ' if a=='edit_cost' else '')
+        result={'id':cid}
     elif a=='void_cost':
         id=ident(d);x=one(c,'SELECT * FROM costs WHERE id=?',(id,))
         if not x or x['voided']:fail('Chi phí không tồn tại hoặc đã hủy')
